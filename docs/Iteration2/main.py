@@ -1,6 +1,5 @@
 #This is the source code for the student Grocery Planner , created by Damir & Tahmid
 #The project uses Flask as a local web framework, with sqlite being used to create the necessary databases.
-#Hashlib and secrets libraries are used for password security
 from flask import Flask, request, session, redirect
 import sqlite3
 
@@ -37,6 +36,7 @@ def create_database():
     conn.close()
 
     #Create another database of items that users can browse
+    #The items in this table were generated with the help of AI to lessen the time spent adding items
     #Open users .db
     conn = sqlite3.connect("items.db")
 
@@ -200,7 +200,7 @@ def login():
     </form>
     """
 
-#Method to searching items
+#Method for searching items
 @app.route("/search", methods=["GET", "POST"])
 def search():
 
@@ -258,6 +258,7 @@ def search():
         
         conn.close()
 
+    #Display the other routes the user can take
     return f"""
     <h2>Search Items</h2>
     <a href="/dashboard">Dashboard</a> |
@@ -299,6 +300,7 @@ def items():
     <hr>
     """
 
+    #For every item in the table, format it and show as a card
     for item in items:
 
        html += f"""
@@ -343,7 +345,7 @@ def basket():
 
     username = session["username"]
 
-    #Get the user's ID
+    #Get the current session user's ID
     users_conn = sqlite3.connect("users.db")
 
     user = users_conn.execute(
@@ -402,8 +404,8 @@ def basket():
             (item_id,)
         ).fetchone()
 
+        #If the item is valid, only display the information we need.
         if item:
-
             name = item[1]
             brand = item[2]
             price = item[5]
@@ -424,6 +426,7 @@ def basket():
 
             total += subtotal
 
+    #After all items are displayed, calculate the total cost
     html += f"""
     <h3>Total: ${total:.2f}</h3>
     """
